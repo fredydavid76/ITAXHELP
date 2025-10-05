@@ -1,0 +1,1503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ITAXHELP Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --sidebar-width: 250px;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6; /* gray-100 */
+        }
+        .content {
+            flex-grow: 1;
+            padding: 2rem;
+            overflow-y: auto;
+            transition: margin-left 0.3s ease;
+        }
+        .sidebar {
+            width: var(--sidebar-width);
+            background-color: #1f2937; /* gray-800 */
+            color: white;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100%;
+            z-index: 50;
+            transition: transform 0.3s ease;
+        }
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem;
+            color: #d1d5db; /* gray-300 */
+            text-decoration: none;
+            margin-bottom: 0.5rem;
+            transition: background-color 0.2s, color 0.2s;
+        }
+        .sidebar-link:hover {
+            background-color: #374151; /* gray-700 */
+            color: white;
+        }
+        .sidebar-link.active {
+            background-color: #4f46e5; /* indigo-600 */
+            color: white;
+            font-weight: 600;
+        }
+        .sidebar-link i {
+            margin-right: 0.75rem;
+        }
+        .card {
+            background-color: white;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+        /* Tooltip styles */
+        [data-tooltip] {
+            position: relative;
+            cursor: pointer;
+        }
+        [data-tooltip]:before {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%) translateY(-5px);
+            background-color: #1f2937;
+            color: #fff;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 12px;
+            white-space: nowrap;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.2s, visibility 0.2s;
+        }
+        [data-tooltip]:hover:before {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        /* Mobile-first and responsive adjustments */
+        .mobile-header {
+            display: none; /* Hidden on desktop */
+        }
+        
+        @media (min-width: 768px) {
+            .content {
+                margin-left: var(--sidebar-width);
+            }
+        }
+
+        @media (max-width: 767px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            .sidebar.is-open {
+                transform: translateX(0);
+            }
+            .mobile-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                padding: 1rem;
+                background-color: #1f2937;
+                color: white;
+                position: sticky;
+                top: 0;
+                z-index: 40;
+            }
+            .content {
+                padding: 1rem;
+            }
+            .main-container {
+                display: block;
+            }
+            .overlay {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background-color: rgba(0,0,0,0.5);
+                z-index: 45;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <!-- Mobile Header -->
+        <header class="mobile-header">
+            <div class="flex items-center">
+                 <svg id="mobile-logo-svg" class="h-8 w-8 text-indigo-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L1 9l4 1.5V15h14v-4.5L23 9l-11-7zM8 13.5v-3h8v3H8zm11 2.5H5v-1.5l7-3.11 7 3.11V16z"/></svg>
+                 <h1 id="mobile-app-title" class="text-xl font-bold ml-2">ITAXHELP</h1>
+            </div>
+            <button id="hamburger-btn">
+                <i data-lucide="menu" class="h-6 w-6"></i>
+            </button>
+        </header>
+
+        <!-- Sidebar -->
+        <nav id="sidebar" class="sidebar">
+            <div class="flex-grow">
+                <div class="flex items-center justify-between mb-8 md:mb-12">
+                    <div class="flex items-center">
+                        <svg id="logo-svg" class="h-10 w-10 text-indigo-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L1 9l4 1.5V15h14v-4.5L23 9l-11-7zM8 13.5v-3h8v3H8zm11 2.5H5v-1.5l7-3.11 7 3.11V16z"/></svg>
+                        <h1 id="app-title" class="text-2xl font-bold ml-2">ITAXHELP</h1>
+                    </div>
+                    <button id="close-sidebar-btn" class="md:hidden text-gray-400 hover:text-white">
+                        <i data-lucide="x" class="h-6 w-6"></i>
+                    </button>
+                </div>
+
+                <a href="#" id="nav-dashboard" class="sidebar-link active">
+                    <i data-lucide="layout-dashboard"></i> <span>Dashboard</span>
+                </a>
+                <a href="#" id="nav-transactions" class="sidebar-link">
+                    <i data-lucide="arrow-right-left"></i> <span>Transactions</span>
+                </a>
+                <a href="#" id="nav-invoices" class="sidebar-link">
+                    <i data-lucide="file-text"></i> <span>Invoices</span>
+                </a>
+                <a href="#" id="nav-reports" class="sidebar-link">
+                    <i data-lucide="pie-chart"></i> <span>Reports</span>
+                </a>
+                <a href="#" id="nav-estimated-taxes" class="sidebar-link">
+                    <i data-lucide="landmark"></i> <span>Estimated Taxes</span>
+                </a>
+                <a href="#" id="nav-deductions" class="sidebar-link">
+                    <i data-lucide="sparkles"></i> <span>Deductions Helper</span>
+                </a>
+                <a href="#" id="nav-tax-strategies" class="sidebar-link">
+                    <i data-lucide="graduation-cap"></i> <span>Tax Strategies</span>
+                </a>
+                <a href="#" id="nav-ai-advisor" class="sidebar-link">
+                    <i data-lucide="bot"></i> <span>AI Tax Advisor</span>
+                </a>
+            </div>
+            <div class="mt-auto">
+                <button id="lang-toggle" class="sidebar-link w-full text-left">
+                    <i data-lucide="languages"></i><span>Español</span>
+                </button>
+                 <a href="#" id="nav-settings" class="sidebar-link">
+                    <i data-lucide="settings"></i> <span>Settings</span>
+                </a>
+                <div id="subscribe-cta-container" class="mt-2">
+                    <!-- Subscribe button will be injected here -->
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main id="main-content" class="content">
+            <!-- Content will be injected here by JavaScript -->
+        </main>
+        
+        <div id="mobile-overlay" class="overlay hidden"></div>
+    </div>
+    
+    <!-- Modal for Monthly Questionnaire -->
+    <div id="monthly-questionnaire-modal" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full hidden z-[60]">
+      <div class="relative top-20 mx-auto p-5 border w-full max-w-2xl shadow-lg rounded-md bg-white">
+        <div class="mt-3 text-center">
+            <div class="flex justify-between items-center pb-3">
+                <h3 id="questionnaire-title" class="text-lg leading-6 font-medium text-gray-900">Monthly Bookkeeping Checklist</h3>
+                <button id="close-questionnaire-modal" class="text-gray-400 hover:text-gray-600">
+                    <i data-lucide="x" class="h-6 w-6"></i>
+                </button>
+            </div>
+          <div id="questionnaire-content" class="mt-2 px-7 py-3 text-left">
+            <!-- Questionnaire form will be injected here -->
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Modal for Subscription -->
+    <div id="subscribe-modal" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full hidden z-[60]">
+      <div class="relative top-20 mx-auto p-5 border w-full max-w-md shadow-lg rounded-md bg-white">
+        <div class="mt-3">
+            <div class="flex justify-between items-center pb-3">
+                <h3 class="text-lg leading-6 font-medium text-gray-900">Unlock ITAXHELP Pro</h3>
+                <button id="close-subscribe-modal" class="text-gray-400 hover:text-gray-600">
+                    <i data-lucide="x" class="h-6 w-6"></i>
+                </button>
+            </div>
+          <div id="subscribe-content" class="mt-2 px-7 py-3 text-left">
+            <p class="text-center text-3xl font-bold text-gray-800">$39<span class="text-lg font-medium text-gray-500">/month</span></p>
+            <p class="text-center text-gray-500 mb-6">Billed monthly. Cancel anytime.</p>
+            <form id="payment-form" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Card Number</label>
+                    <input type="text" id="card-number" placeholder="•••• •••• •••• ••••" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500" required>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Expiry Date</label>
+                        <input type="text" id="expiry-date" placeholder="MM / YY" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">CVC</label>
+                        <input type="text" id="cvc" placeholder="•••" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500" required>
+                    </div>
+                </div>
+                <button type="submit" class="w-full mt-4 px-4 py-2 bg-indigo-600 text-white font-semibold rounded-md hover:bg-indigo-700 flex items-center justify-center">
+                   Subscribe & Pay $39
+                </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+    <script>
+        // --- DATA MODEL & STATE MANAGEMENT ---
+        const appState = {
+            profile: {
+                language: "en",
+                tax_year: new Date().getFullYear(),
+                filing_status: "single",
+                state_residency: [{ state: "CA", type: "resident" }],
+                dependents_count: 0,
+                industry: "general",
+                ein_or_itin: null,
+                vehicle_method: 'mileage',
+                home_office_method: 'simplified',
+                isSubscribed: false,
+            },
+            income: [
+                { id: 1, date: `${new Date().getFullYear()}-01-05`, source: "Client A", amount: 1250.00, type: "business" },
+                { id: 2, date: `${new Date().getFullYear()}-01-12`, source: "Client B", amount: 900.00, type: "business" },
+            ],
+            expenses: [
+                { id: 1, date: `${new Date().getFullYear()}-01-06`, category: "Supplies", amount: 65.22, note: "Project materials" },
+                { id: 2, date: `${new Date().getFullYear()}-01-08`, category: "Car/Truck - Mileage", miles: 42, rate: 0.67, amount: 28.14, note: "Visit Client A" },
+                { id: 3, date: `${new Date().getFullYear()}-01-15`, category: "Meals (50%)", amount: 35.50, note: "Lunch with Client B" },
+            ],
+            assets: [
+                { id: 1, date: `${new Date().getFullYear()}-02-10`, description: "Laptop", cost: 1850, method: "179", life: "5y" }
+            ],
+            invoices: [
+                {id: 2024001, clientName: 'Creative LLC', clientEmail: 'contact@creative.co', issueDate: '2025-09-15', dueDate: '2025-10-15', items: [{description: 'Web Design Services', quantity: 1, price: 1800}], total: 1800, status: 'Paid'},
+                {id: 2024002, clientName: 'Innovate Corp', clientEmail: 'billing@innovate.com', issueDate: '2025-09-20', dueDate: '2025-10-20', items: [{description: 'Consulting Call', quantity: 2, price: 150}], total: 300, status: 'Sent'},
+            ],
+            withholding: {
+                w2: 0,
+                estimated_payments: []
+            },
+            state_specific: {
+                CA: { sdi: true, additional_withholding: 0 },
+            },
+            currentView: 'dashboard'
+        };
+
+        // --- I18N TEXTS ---
+        const uiText = {
+            en: {
+                appTitle: "ITAXHELP Pro",
+                navDashboard: "Dashboard",
+                navTransactions: "Transactions",
+                navInvoices: "Invoices",
+                navReports: "Reports",
+                navEstimatedTaxes: "Estimated Taxes",
+                navDeductions: "Deductions Helper",
+                navTaxStrategies: "Tax Strategies",
+                navSettings: "Settings",
+                navAiAdvisor: "AI Tax Advisor",
+                langToggle: "Español",
+                disclaimer: "This is educational information, not legal or tax advice. Consult a qualified professional for personalized guidance.",
+                welcome: "Welcome back!",
+                quickActions: "Quick Actions",
+                recordIncome: "Record Income",
+                recordExpense: "Record Expense",
+                createInvoice: "Create Invoice",
+                monthlyChecklist: "Monthly Checklist",
+                ytdSummary: "Year-to-Date Summary",
+                totalIncome: "Total Income",
+                totalExpenses: "Total Expenses",
+                netProfit: "Net Profit",
+                recentTransactions: "Recent Transactions",
+                viewAll: "View All",
+                transactionsTitle: "Income & Expenses",
+                addTransaction: "Add Transaction",
+                type: "Type",
+                date: "Date",
+                source: "Source/Vendor",
+                category: "Category",
+                amount: "Amount",
+                notes: "Notes/Miles",
+                action: "Action",
+                income: "Income",
+                expense: "Expense",
+                reportsTitle: "Financial Reports",
+                selectReport: "Select Report",
+                profitAndLoss: "Profit & Loss",
+                period: "Period",
+                generateReport: "Generate Report",
+                questionnaireTitle: "Monthly Bookkeeping Checklist",
+                estTaxTitle: "Quarterly Estimated Tax Calculator",
+                deductionsTitle: "Deduction Ideas by Industry",
+                taxStrategiesTitle: "Tax Strategy Guide",
+                aiAdvisorTitle: "AI Tax Advisor",
+                askAiPrompt: "Ask any U.S. tax question...",
+                askButton: "Ask AI",
+                loadingAnswer: "Searching for the best answer...",
+                invoicesTitle: "Invoices",
+                newInvoice: "New Invoice",
+                invoiceNo: "Invoice #",
+                client: "Client",
+                issueDate: "Issue Date",
+                dueDate: "Due Date",
+                status: "Status",
+                // Categories
+                "Advertising/Marketing": "Advertising/Marketing", "Car/Truck - Mileage": "Car/Truck - Mileage", "Car/Truck - Actual": "Car/Truck - Actual", "Commissions/Fees": "Commissions/Fees", "Contract Labor": "Contract Labor", "Depreciation/179": "Depreciation/179", "Insurance (Non-Health)": "Insurance (Non-Health)", "Legal/Professional": "Legal/Professional", "Office": "Office", "Rent/Lease": "Rent/Lease", "Repairs/Maint.": "Reparations/Maint.", "Supplies": "Supplies", "Taxes & Licenses": "Taxes & Licenses", "Travel": "Travel", "Meals (50%)": "Meals (50%)", "Utilities": "Utilities", "Phone/Internet": "Phone/Internet", "Bank/Processing Fees": "Bank/Processing Fees", "Dues/Subscriptions": "Dues/Subscriptions", "Education": "Education", "Home Office": "Home Office", "Other": "Other",
+            },
+            es: {
+                appTitle: "TAXAYUDA Pro",
+                navDashboard: "Panel",
+                navTransactions: "Transacciones",
+                navInvoices: "Facturas",
+                navReports: "Reportes",
+                navEstimatedTaxes: "Impuestos Estimados",
+                navDeductions: "Ayudante de Deducciones",
+                navTaxStrategies: "Estrategias Fiscales",
+                navSettings: "Configuración",
+                navAiAdvisor: "Asesor Fiscal de IA",
+                langToggle: "English",
+                disclaimer: "Esta es información educativa, no asesoramiento legal ni fiscal. Consulte a un profesional calificado para obtener orientación personalizada.",
+                welcome: "¡Bienvenido de nuevo!",
+                quickActions: "Acciones Rápidas",
+                recordIncome: "Registrar Ingreso",
+                recordExpense: "Registrar Gasto",
+                createInvoice: "Crear Factura",
+                monthlyChecklist: "Lista de Verificación Mensual",
+                ytdSummary: "Resumen Anual",
+                totalIncome: "Ingresos Totales",
+                totalExpenses: "Gastos Totales",
+                netProfit: "Ganancia Neta",
+                recentTransactions: "Transacciones Recientes",
+                viewAll: "Ver Todas",
+                transactionsTitle: "Ingresos y Gastos",
+                addTransaction: "Añadir Transacción",
+                type: "Tipo",
+                date: "Fecha",
+                source: "Fuente/Proveedor",
+                category: "Categoría",
+                amount: "Monto",
+                notes: "Notas/Millas",
+                action: "Acción",
+                income: "Ingreso",
+                expense: "Gasto",
+                reportsTitle: "Reportes Financieros",
+                selectReport: "Seleccionar Reporte",
+                profitAndLoss: "Pérdidas y Ganancias",
+                period: "Periodo",
+                generateReport: "Generar Reporte",
+                questionnaireTitle: "Lista Mensual de Contabilidad",
+                estTaxTitle: "Calculadora de Impuestos Estimados Trimestrales",
+                deductionsTitle: "Ideas de Deducciones por Industria",
+                taxStrategiesTitle: "Guía de Estrategias Fiscales",
+                aiAdvisorTitle: "Asesor Fiscal de IA",
+                askAiPrompt: "Haga cualquier pregunta sobre impuestos de EE. UU....",
+                askButton: "Preguntar a la IA",
+                loadingAnswer: "Buscando la mejor respuesta...",
+                invoicesTitle: "Facturas",
+                newInvoice: "Nueva Factura",
+                invoiceNo: "Factura #",
+                client: "Cliente",
+                issueDate: "Fecha de Emisión",
+                dueDate: "Fecha de Vencimiento",
+                status: "Estado",
+                // Categories
+                "Advertising/Marketing": "Publicidad/Marketing", "Car/Truck - Mileage": "Vehículo - Millaje", "Car/Truck - Actual": "Vehículo - Gastos Reales", "Commissions/Fees": "Comisiones/Tarifas", "Contract Labor": "Trabajo por Contrato", "Depreciation/179": "Depreciación/179", "Insurance (Non-Health)": "Seguro (No de Salud)", "Legal/Professional": "Legal/Profesional", "Office": "Oficina", "Rent/Lease": "Renta/Alquiler", "Repairs/Maint.": "Reparaciones/Mant.", "Supplies": "Suministros", "Taxes & Licenses": "Impuestos y Licencias", "Travel": "Viajes", "Meals (50%)": "Comidas (50%)", "Utilities": "Servicios Públicos", "Phone/Internet": "Teléfono/Internet", "Bank/Processing Fees": "Cargos Bancarios", "Dues/Subscriptions": "Cuotas/Suscripciones", "Education": "Educación", "Home Office": "Oficina en Casa", "Other": "Otro",
+            }
+        };
+
+        const get_text = (key) => uiText[appState.profile.language][key] || key;
+        
+        const expenseCategories = Object.keys(uiText.en).filter(k => 
+            ![ "appTitle", "navDashboard", "navTransactions", "navInvoices", "navReports", "navEstimatedTaxes", "navDeductions", "navTaxStrategies", "navSettings", "navAiAdvisor", "langToggle", "disclaimer", "welcome", "quickActions", "recordIncome", "recordExpense", "createInvoice", "monthlyChecklist", "ytdSummary", "totalIncome", "totalExpenses", "netProfit", "recentTransactions", "viewAll", "transactionsTitle", "addTransaction", "type", "date", "source", "category", "amount", "notes", "action", "income", "expense", "reportsTitle", "selectReport", "profitAndLoss", "period", "generateReport", "questionnaireTitle", "estTaxTitle", "deductionsTitle", "taxStrategiesTitle", "aiAdvisorTitle", "askAiPrompt", "askButton", "loadingAnswer", "invoicesTitle", "newInvoice", "invoiceNo", "client", "issueDate", "dueDate", "status"].includes(k)
+        );
+
+        // --- UTILITY FUNCTIONS ---
+        const formatCurrency = (amount) => new Intl.NumberFormat(appState.profile.language === 'es' ? 'es-MX' : 'en-US', { style: 'currency', currency: 'USD' }).format(amount);
+        const todayISO = () => new Date().toISOString().split('T')[0];
+
+        // --- TEMPLATING / RENDERING FUNCTIONS ---
+        const mainContentEl = document.getElementById('main-content');
+
+        const renderDashboard = () => {
+            const ytdIncome = appState.income.reduce((sum, item) => sum + item.amount, 0);
+            const ytdExpenses = appState.expenses.reduce((sum, item) => sum + item.amount, 0);
+            const ytdNet = ytdIncome - ytdExpenses;
+            const recentTransactions = [...appState.income, ...appState.expenses]
+                .sort((a, b) => new Date(b.date) - new Date(a.date))
+                .slice(0, 5);
+                
+            mainContentEl.innerHTML = `
+                <div class="mb-6">
+                    <h1 class="text-3xl font-bold text-gray-800">${get_text('welcome')}</h1>
+                    <p class="text-gray-500">${get_text('disclaimer')}</p>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="mb-8">
+                    <h2 class="text-xl font-semibold text-gray-700 mb-3">${get_text('quickActions')}</h2>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <button onclick="switchView('transactions', { prefill: 'income' })" class="flex flex-col items-center justify-center p-4 bg-green-500 text-white rounded-lg shadow hover:bg-green-600 transition">
+                            <i data-lucide="plus-circle" class="h-8 w-8 mb-2"></i>
+                            <span class="font-semibold text-center">${get_text('recordIncome')}</span>
+                        </button>
+                        <button onclick="switchView('transactions', { prefill: 'expense' })" class="flex flex-col items-center justify-center p-4 bg-red-500 text-white rounded-lg shadow hover:bg-red-600 transition">
+                            <i data-lucide="minus-circle" class="h-8 w-8 mb-2"></i>
+                            <span class="font-semibold text-center">${get_text('recordExpense')}</span>
+                        </button>
+                        <button onclick="switchView('invoices', { createNew: true })" class="flex flex-col items-center justify-center p-4 bg-blue-500 text-white rounded-lg shadow hover:bg-blue-600 transition">
+                            <i data-lucide="file-plus-2" class="h-8 w-8 mb-2"></i>
+                            <span class="font-semibold text-center">${get_text('createInvoice')}</span>
+                        </button>
+                         <button onclick="openQuestionnaire()" class="flex flex-col items-center justify-center p-4 bg-yellow-500 text-white rounded-lg shadow hover:bg-yellow-600 transition">
+                            <i data-lucide="check-square" class="h-8 w-8 mb-2"></i>
+                            <span class="font-semibold text-center">${get_text('monthlyChecklist')}</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- YTD Summary -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                    <div class="card text-center">
+                        <h3 class="text-lg font-medium text-gray-500">${get_text('totalIncome')}</h3>
+                        <p class="text-3xl font-bold text-green-600">${formatCurrency(ytdIncome)}</p>
+                    </div>
+                    <div class="card text-center">
+                        <h3 class="text-lg font-medium text-gray-500">${get_text('totalExpenses')}</h3>
+                        <p class="text-3xl font-bold text-red-600">${formatCurrency(ytdExpenses)}</p>
+                    </div>
+                    <div class="card text-center">
+                        <h3 class="text-lg font-medium text-gray-500">${get_text('netProfit')}</h3>
+                        <p class="text-3xl font-bold text-blue-600">${formatCurrency(ytdNet)}</p>
+                    </div>
+                </div>
+
+                <!-- Recent Transactions -->
+                <div class="card">
+                     <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-xl font-semibold text-gray-700">${get_text('recentTransactions')}</h2>
+                        <a href="#" onclick="switchView('transactions')" class="text-indigo-600 hover:text-indigo-800 font-medium">${get_text('viewAll')}</a>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left">
+                            <tbody>
+                                ${recentTransactions.map(tx => `
+                                    <tr class="border-b last:border-b-0">
+                                        <td class="py-3 pr-3">
+                                            <div class="flex items-center">
+                                                <div class="p-2 rounded-full ${'source' in tx ? 'bg-green-100 text-green-600' : 'bg-red-100 text-red-600'}">
+                                                    <i data-lucide="${'source' in tx ? 'arrow-down-left' : 'arrow-up-right'}"></i>
+                                                </div>
+                                                <div class="ml-3">
+                                                    <p class="font-medium">${'source' in tx ? tx.source : tx.note}</p>
+                                                    <p class="text-sm text-gray-500">${tx.date}</p>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="py-3 px-3 text-right font-semibold ${'source' in tx ? 'text-green-600' : 'text-red-600'}">
+                                            ${'source' in tx ? '+' : '-'}${formatCurrency(tx.amount)}
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+            lucide.createIcons();
+        };
+
+        const renderTransactions = (options = {}) => {
+            const allTransactions = [...appState.income.map(i => ({...i, txType: 'income'})), ...appState.expenses.map(e => ({...e, txType: 'expense'}))]
+                .sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            mainContentEl.innerHTML = `
+                <div class="flex justify-between items-center mb-6">
+                    <h1 class="text-3xl font-bold text-gray-800">${get_text('transactionsTitle')}</h1>
+                </div>
+
+                <!-- Add Transaction Form -->
+                <div class="card mb-8">
+                    <h2 class="text-xl font-semibold text-gray-700 mb-4">${get_text('addTransaction')}</h2>
+                    <form id="transaction-form" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 items-end">
+                        <input type="hidden" name="id">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">${get_text('type')}</label>
+                            <select name="type" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500" required>
+                                <option value="expense" ${options.prefill === 'expense' ? 'selected' : ''}>${get_text('expense')}</option>
+                                <option value="income" ${options.prefill === 'income' ? 'selected' : ''}>${get_text('income')}</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">${get_text('date')}</label>
+                            <input type="date" name="date" value="${todayISO()}" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">${get_text('source')}</label>
+                            <input type="text" name="source" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500" required>
+                        </div>
+                        <div id="category-container">
+                             <label class="block text-sm font-medium text-gray-700">${get_text('category')}</label>
+                             <select name="category" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500" required>
+                                ${expenseCategories.map(cat => `<option value="${cat}">${get_text(cat)}</option>`).join('')}
+                             </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">${get_text('amount')}</label>
+                            <input type="number" step="0.01" name="amount" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500" required>
+                        </div>
+                         <div class="col-span-full">
+                             <label class="block text-sm font-medium text-gray-700">${get_text('notes')}</label>
+                             <input type="text" name="notes" placeholder="Description, mileage, etc." class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                         </div>
+                        <div class="col-span-full flex justify-end gap-2">
+                            <button type="button" id="clear-form-btn" class="px-4 py-2 bg-gray-200 text-gray-800 rounded-md hover:bg-gray-300">${get_text('Clear') || 'Clear'}</button>
+                            <button type="submit" class="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700">${get_text('Save Transaction') || 'Save Transaction'}</button>
+                        </div>
+                    </form>
+                </div>
+                
+                <!-- Transactions Table -->
+                <div class="card">
+                     <div class="overflow-x-auto">
+                        <table class="w-full text-left">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="p-3 font-medium text-gray-600">${get_text('date')}</th>
+                                    <th class="p-3 font-medium text-gray-600">${get_text('type')}</th>
+                                    <th class="p-3 font-medium text-gray-600">${get_text('source')}</th>
+                                    <th class="p-3 font-medium text-gray-600">${get_text('category')}</th>
+                                    <th class="p-3 font-medium text-gray-600 text-right">${get_text('amount')}</th>
+                                    <th class="p-3 font-medium text-gray-600">${get_text('notes')}</th>
+                                    <th class="p-3 font-medium text-gray-600 text-right">${get_text('action')}</th>
+                                </tr>
+                            </thead>
+                            <tbody id="transactions-table-body">
+                            ${allTransactions.map(tx => `
+                                <tr class="border-b last:border-b-0">
+                                    <td class="p-3">${tx.date}</td>
+                                    <td class="p-3"><span class="px-2 py-1 text-xs font-medium rounded-full ${tx.txType === 'income' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}">${get_text(tx.txType)}</span></td>
+                                    <td class="p-3">${tx.source || tx.vendor || ''}</td>
+                                    <td class="p-3">${get_text(tx.category) || 'N/A'}</td>
+                                    <td class="p-3 text-right font-medium ${tx.txType === 'income' ? 'text-green-600' : 'text-red-600'}">${formatCurrency(tx.amount)}</td>
+                                    <td class="p-3 text-sm text-gray-500">${tx.note || (tx.miles ? `${tx.miles} miles` : '')}</td>
+                                    <td class="p-3 text-right">
+                                        <button onclick="editTransaction('${tx.txType}', ${tx.id})" class="p-1 text-gray-500 hover:text-indigo-600" data-tooltip="${get_text('Edit') || 'Edit'}"><i data-lucide="edit" class="h-4 w-4"></i></button>
+                                        <button onclick="deleteTransaction('${tx.txType}', ${tx.id})" class="p-1 text-gray-500 hover:text-red-600" data-tooltip="${get_text('Delete') || 'Delete'}"><i data-lucide="trash-2" class="h-4 w-4"></i></button>
+                                    </td>
+                                </tr>`).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+            lucide.createIcons();
+            attachTransactionFormListeners();
+        };
+        
+        const renderInvoices = (options = {}) => {
+            mainContentEl.innerHTML = `
+                <div class="flex justify-between items-center mb-6">
+                    <h1 class="text-3xl font-bold text-gray-800">${get_text('invoicesTitle')}</h1>
+                    <button id="new-invoice-btn" class="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 flex items-center">
+                        <i data-lucide="plus" class="h-4 w-4 mr-2"></i> ${get_text('newInvoice')}
+                    </button>
+                </div>
+                
+                <div id="invoice-form-container" class="card mb-8 ${options.createNew ? '' : 'hidden'}">
+                    <!-- Invoice form will be injected here -->
+                </div>
+
+                <div class="card">
+                     <div class="overflow-x-auto">
+                        <table class="w-full text-left">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="p-3 font-medium text-gray-600">${get_text('invoiceNo')}</th>
+                                    <th class="p-3 font-medium text-gray-600">${get_text('client')}</th>
+                                    <th class="p-3 font-medium text-gray-600">${get_text('issueDate')}</th>
+                                    <th class="p-3 font-medium text-gray-600">${get_text('dueDate')}</th>
+                                    <th class="p-3 font-medium text-gray-600 text-right">${get_text('amount')}</th>
+                                    <th class="p-3 font-medium text-gray-600">${get_text('status')}</th>
+                                    <th class="p-3 font-medium text-gray-600 text-right">${get_text('action')}</th>
+                                </tr>
+                            </thead>
+                            <tbody id="invoices-table-body">
+                                ${appState.invoices.map(inv => `
+                                    <tr class="border-b last:border-b-0">
+                                        <td class="p-3 font-medium text-indigo-600">${inv.id}</td>
+                                        <td class="p-3">${inv.clientName}</td>
+                                        <td class="p-3">${inv.issueDate}</td>
+                                        <td class="p-3">${inv.dueDate}</td>
+                                        <td class="p-3 text-right font-medium">${formatCurrency(inv.total)}</td>
+                                        <td class="p-3"><span class="px-2 py-1 text-xs font-medium rounded-full ${inv.status === 'Paid' ? 'bg-green-100 text-green-800' : (inv.status === 'Sent' ? 'bg-blue-100 text-blue-800' : 'bg-gray-100 text-gray-800')}">${inv.status}</span></td>
+                                        <td class="p-3 text-right">
+                                            <button onclick="emailInvoice(${inv.id})" class="p-1 text-gray-500 hover:text-indigo-600" data-tooltip="Email"><i data-lucide="send" class="h-4 w-4"></i></button>
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+            if(options.createNew) {
+                renderInvoiceForm();
+            }
+            lucide.createIcons();
+            document.getElementById('new-invoice-btn').addEventListener('click', renderInvoiceForm);
+        };
+        
+        const renderInvoiceForm = () => {
+            const container = document.getElementById('invoice-form-container');
+            container.classList.remove('hidden');
+            const nextId = (Math.max(0, ...appState.invoices.map(i => i.id)) + 1);
+
+            container.innerHTML = `
+                 <h2 class="text-xl font-semibold text-gray-700 mb-4">${get_text('newInvoice')}</h2>
+                 <form id="invoice-form" class="space-y-4">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                         <div>
+                            <label class="block text-sm font-medium text-gray-700">${get_text('invoiceNo')}</label>
+                            <input type="text" name="id" value="${nextId}" class="mt-1 block w-full bg-gray-100 rounded-md border-gray-300" readonly>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">${get_text('issueDate')}</label>
+                            <input type="date" name="issueDate" value="${todayISO()}" class="mt-1 block w-full rounded-md border-gray-300" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">${get_text('dueDate')}</label>
+                            <input type="date" name="dueDate" value="${new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]}" class="mt-1 block w-full rounded-md border-gray-300" required>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Client Name</label>
+                            <input type="text" name="clientName" class="mt-1 block w-full rounded-md border-gray-300" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Client Email</label>
+                            <input type="email" name="clientEmail" class="mt-1 block w-full rounded-md border-gray-300" required>
+                        </div>
+                    </div>
+                    <div id="invoice-items-container" class="space-y-2">
+                        <!-- line items here -->
+                    </div>
+                    <button type="button" id="add-invoice-item" class="text-sm text-indigo-600 hover:text-indigo-800">+ Add Line Item</button>
+                    <div class="flex justify-end pt-4 border-t">
+                         <h3 class="text-lg font-bold">Total: <span id="invoice-total">_</span></h3>
+                    </div>
+                    <div class="flex justify-end gap-2">
+                        <button type="button" id="cancel-invoice" class="px-4 py-2 bg-gray-200 text-gray-800 rounded-md hover:bg-gray-300">Cancel</button>
+                        <button type="submit" class="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700">Save Invoice</button>
+                    </div>
+                 </form>
+            `;
+            
+            const itemsContainer = document.getElementById('invoice-items-container');
+            
+            const addLineItem = () => {
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'grid grid-cols-12 gap-2 items-center';
+                itemDiv.innerHTML = `
+                    <div class="col-span-6"><input type="text" name="item_description" placeholder="Item description" class="w-full text-sm rounded-md border-gray-300"></div>
+                    <div class="col-span-2"><input type="number" name="item_quantity" value="1" placeholder="Qty" class="w-full text-sm rounded-md border-gray-300"></div>
+                    <div class="col-span-3"><input type="number" step="0.01" name="item_price" placeholder="Price" class="w-full text-sm rounded-md border-gray-300"></div>
+                    <div class="col-span-1"><button type="button" class="remove-item p-1 text-red-500 hover:text-red-700"><i data-lucide="trash-2" class="h-4 w-4"></i></button></div>
+                `;
+                itemsContainer.appendChild(itemDiv);
+                updateInvoiceTotal();
+                lucide.createIcons();
+            };
+
+            const updateInvoiceTotal = () => {
+                let total = 0;
+                itemsContainer.querySelectorAll('.grid').forEach(item => {
+                    const qty = parseFloat(item.querySelector('[name=item_quantity]').value) || 0;
+                    const price = parseFloat(item.querySelector('[name=item_price]').value) || 0;
+                    total += qty * price;
+                });
+                document.getElementById('invoice-total').textContent = formatCurrency(total);
+            };
+
+            itemsContainer.addEventListener('input', updateInvoiceTotal);
+            itemsContainer.addEventListener('click', e => {
+                if (e.target.closest('.remove-item')) {
+                    e.target.closest('.grid').remove();
+                    updateInvoiceTotal();
+                }
+            });
+
+            document.getElementById('add-invoice-item').addEventListener('click', addLineItem);
+            document.getElementById('cancel-invoice').addEventListener('click', () => container.classList.add('hidden'));
+            document.getElementById('invoice-form').addEventListener('submit', handleInvoiceSubmit);
+
+            addLineItem(); // Start with one line item
+        };
+
+        const renderReports = () => {
+             mainContentEl.innerHTML = `
+                <div class="flex justify-between items-center mb-6">
+                    <h1 class="text-3xl font-bold text-gray-800">${get_text('reportsTitle')}</h1>
+                </div>
+
+                <div class="card mb-8">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+                        <div>
+                            <label for="report-type" class="block text-sm font-medium text-gray-700">${get_text('selectReport')}</label>
+                            <select id="report-type" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                                <option value="pnl">${get_text('profitAndLoss')}</option>
+                            </select>
+                        </div>
+                        <div>
+                             <label for="report-period" class="block text-sm font-medium text-gray-700">${get_text('period')}</label>
+                            <select id="report-period" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                                <option value="ytd">Year to Date</option>
+                                <option value="this-month">This Month</option>
+                                <option value="last-month">Last Month</option>
+                                <option value="this-quarter">This Quarter</option>
+                            </select>
+                        </div>
+                        <button id="generate-report-btn" class="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700">${get_text('generateReport')}</button>
+                    </div>
+                </div>
+
+                <div id="report-output" class="card hidden"></div>
+            `;
+            document.getElementById('generate-report-btn').addEventListener('click', generatePnlReport);
+        };
+        
+        const renderEstimatedTaxes = () => {
+             mainContentEl.innerHTML = `
+                <div class="flex justify-between items-center mb-6">
+                    <h1 class="text-3xl font-bold text-gray-800">${get_text('estTaxTitle')}</h1>
+                </div>
+                <div class="card">
+                     <p class="text-gray-600">This feature is coming soon. It will help you calculate your federal and state estimated tax payments based on your income, deductions, and filing status.</p>
+                </div>
+             `;
+        };
+        
+        const renderDeductionsHelper = () => {
+            const industries = {
+                general: ["Office Supplies", "Phone/Internet", "Business Travel", "Continuing Education", "Advertising", "Bank Fees"],
+                painting: ["Paint, brushes, rollers, tape", "Ladders and scaffolding", "Vehicle expenses for jobs", "Protective gear (masks, gloves)", "Liability insurance"],
+                roofing: ["Shingles, nails, underlayment", "Safety harnesses and equipment", "Tool depreciation (nail guns)", "Vehicle and trailer expenses", "Waste disposal fees"],
+                landscaping: ["Mowers, trimmers, blowers (and fuel)", "Plants, soil, mulch for jobs", "Work boots and gloves", "Liability insurance", "Trailer and vehicle expenses"],
+                carpentry: ["Lumber and building materials", "Hand and power tools", "Saw blades and drill bits", "Workshop rent and utilities", "Vehicle expenses for transport"],
+                app_drivers: ["Mileage (Standard Mileage Rate is best)", "Phone and data plan (business %)", "Passenger amenities (water, snacks)", "Car cleaning supplies", "Roadside assistance membership"],
+                floor_installers: ["Flooring materials (if not reimbursed)", "Knee pads and safety gear", "Specialty tools (saws, sanders)", "Vehicle expenses for jobs", "Waste disposal fees"],
+                plumbers: ["Tools (wrenches, snakes)", "Vehicle expenses (mileage/actual)", "Uniforms & Safety Gear", "Liability Insurance", "Licenses & Certifications"],
+                mechanics: ["Hand tools and diagnostic equipment", "Toolbox and storage", "Uniforms and cleaning", "Certification and training costs", "Garage liability insurance"],
+                concrete: ["Raw materials (cement, sand)", "Mixer and heavy equipment rental/depreciation", "Safety gear (boots, glasses)", "Fuel for equipment", "Vehicle expenses"],
+                direct_sales: ["Product samples and inventory", "Website and hosting fees", "Marketing materials (catalogs, flyers)", "Home office expenses", "Travel to parties or events"],
+                home_business: ["Home office deduction (simplified or actual)", "Computer and software", "Postage and shipping", "Business use of internet/phone", "Professional development"],
+                party_rental: ["Depreciation on inventory (tents, chairs)", "Vehicle and trailer for delivery", "Storage unit rent", "Insurance for equipment", "Cleaning and repair supplies"],
+                welding: ["Welding machine depreciation", "Rods, wire, and gases", "Safety equipment (helmet, gloves)", "Workshop rent and utilities", "Liability insurance"],
+                sheet_rock: ["Drywall, mud, tape", "Stilts and scaffolding", "Sanding and finishing tools", "Vehicle expenses for jobs", "Waste disposal fees"]
+            };
+
+             mainContentEl.innerHTML = `
+                <div class="flex justify-between items-center mb-6">
+                    <h1 class="text-3xl font-bold text-gray-800">${get_text('deductionsTitle')}</h1>
+                </div>
+                <div class="card mb-6">
+                     <label for="industry-select" class="block text-sm font-medium text-gray-700">Select your industry for tailored suggestions:</label>
+                     <select id="industry-select" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                        <option value="general">General Business</option>
+                        <option value="painting">Painting</option>
+                        <option value="roofing">Roofing</option>
+                        <option value="landscaping">Landscaping</option>
+                        <option value="carpentry">Carpentry & Frameworks</option>
+                        <option value="app_drivers">App Drivers (Uber, Lyft)</option>
+                        <option value="floor_installers">Floor Installers</option>
+                        <option value="plumbers">Plumbers</option>
+                        <option value="mechanics">Mechanics</option>
+                        <option value="concrete">Cement / Concrete Service</option>
+                        <option value="direct_sales">Direct Sales Reps</option>
+                        <option value="home_business">Small Home Business</option>
+                        <option value="party_rental">Party Rental Service</option>
+                        <option value="welding">Welding Service</option>
+                        <option value="sheet_rock">Sheet Rock Installers</option>
+                     </select>
+                </div>
+                <div id="deductions-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                   ${industries.general.map(deduction => `
+                     <div class="card">
+                        <h3 class="font-semibold text-lg text-indigo-700">${deduction}</h3>
+                        <p class="text-sm text-gray-600 mt-1">Keep receipts and document the business purpose.</p>
+                     </div>
+                   `).join('')}
+                </div>
+             `;
+             document.getElementById('industry-select').addEventListener('change', (e) => {
+                 const selectedIndustry = e.target.value;
+                 const deductions = industries[selectedIndustry] || industries.general;
+                 document.getElementById('deductions-list').innerHTML = deductions.map(deduction => `
+                     <div class="card">
+                        <h3 class="font-semibold text-lg text-indigo-700">${deduction}</h3>
+                        <p class="text-sm text-gray-600 mt-1">Keep receipts and document the business purpose.</p>
+                     </div>
+                   `).join('');
+             });
+        };
+
+        const renderTaxStrategies = () => {
+            mainContentEl.innerHTML = `
+                <div class="flex justify-between items-center mb-6">
+                    <h1 class="text-3xl font-bold text-gray-800">${get_text('taxStrategiesTitle')}</h1>
+                </div>
+                <p class="text-gray-600 mb-8">${get_text('disclaimer')}</p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- For Self-Employed -->
+                    <div class="card">
+                        <h2 class="text-xl font-semibold text-gray-800 mb-4">For the Self-Employed</h2>
+                        <div class="space-y-4">
+                            <div>
+                                <h3 class="font-semibold text-indigo-700">Contribute to a SEP IRA or Solo 401(k)</h3>
+                                <p class="text-sm text-gray-600">These retirement plans allow you to contribute a significant portion of your self-employment income, reducing your taxable income for the year.</p>
+                            </div>
+                            <div>
+                                <h3 class="font-semibold text-indigo-700">Deduct Health Insurance Premiums</h3>
+                                <p class="text-sm text-gray-600">If you're not eligible for an employer-sponsored plan, you can deduct 100% of your health, dental, and long-term care insurance premiums.</p>
+                            </div>
+                             <div>
+                                <h3 class="font-semibold text-indigo-700">Maximize Business Deductions</h3>
+                                <p class="text-sm text-gray-600">Keep meticulous records for all business expenses, including home office, vehicle mileage, supplies, and software. Every legitimate expense lowers your profit and your tax bill.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- For All Taxpayers -->
+                    <div class="card">
+                        <h2 class="text-xl font-semibold text-gray-800 mb-4">For All Taxpayers (including W-2)</h2>
+                        <div class="space-y-4">
+                            <div>
+                                <h3 class="font-semibold text-green-700">Contribute to an HSA (Health Savings Account)</h3>
+                                <p class="text-sm text-gray-600">If you have a high-deductible health plan, contributions to an HSA are tax-deductible, grow tax-free, and withdrawals for medical expenses are tax-free. It's a triple tax advantage.</p>
+                            </div>
+                            <div>
+                                <h3 class="font-semibold text-green-700">Maximize Traditional IRA/401(k) Contributions</h3>
+                                <p class="text-sm text-gray-600">Contributions to traditional retirement accounts are typically pre-tax, lowering your taxable income today. High-income earners should maximize these accounts.</p>
+                            </div>
+                             <div>
+                                <h3 class="font-semibold text-green-700">Tax-Loss Harvesting</h3>
+                                <p class="text-sm text-gray-600">If you have a brokerage account, you can sell investments at a loss to offset capital gains. You can deduct up to $3,000 in net capital losses against other income each year.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        };
+
+        const renderAiAdvisor = () => {
+            mainContentEl.innerHTML = `
+                <div class="flex justify-between items-center mb-6">
+                    <h1 class="text-3xl font-bold text-gray-800">${get_text('aiAdvisorTitle')}</h1>
+                </div>
+                <p class="text-gray-600 mb-8">${get_text('disclaimer')}</p>
+
+                <div class="card mb-6">
+                    <form id="ai-advisor-form">
+                        <label for="ai-question" class="block text-sm font-medium text-gray-700 mb-2">Your Question</label>
+                        <textarea id="ai-question" rows="4" class="block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500" placeholder="${get_text('askAiPrompt')}"></textarea>
+                        <button type="submit" class="mt-4 px-4 py-2 bg-indigo-600 text-white font-semibold rounded-md hover:bg-indigo-700 flex items-center justify-center">
+                           <i data-lucide="bot" class="mr-2 h-5 w-5"></i> ${get_text('askButton')}
+                        </button>
+                    </form>
+                </div>
+
+                <div id="ai-response-container" class="card hidden">
+                    <!-- AI response will be injected here -->
+                </div>
+            `;
+            lucide.createIcons();
+            document.getElementById('ai-advisor-form').addEventListener('submit', handleAiAdvisorSubmit);
+        };
+
+        const renderSettings = () => {
+             mainContentEl.innerHTML = `
+                <div class="flex justify-between items-center mb-6">
+                    <h1 class="text-3xl font-bold text-gray-800">${get_text('navSettings')}</h1>
+                </div>
+                <div class="card">
+                    <form id="settings-form" class="space-y-6">
+                        <div>
+                            <label for="tax-year" class="block text-sm font-medium text-gray-700">Tax Year</label>
+                            <input type="number" id="tax-year" value="${appState.profile.tax_year}" class="mt-1 block w-full max-w-xs rounded-md border-gray-300 shadow-sm">
+                        </div>
+                        <div>
+                            <label for="filing-status" class="block text-sm font-medium text-gray-700">Filing Status</label>
+                            <select id="filing-status" class="mt-1 block w-full max-w-xs rounded-md border-gray-300 shadow-sm">
+                                <option value="single" ${appState.profile.filing_status === 'single' ? 'selected' : ''}>Single</option>
+                                <option value="mfj" ${appState.profile.filing_status === 'mfj' ? 'selected' : ''}>Married Filing Jointly</option>
+                                <option value="mfs" ${appState.profile.filing_status === 'mfs' ? 'selected' : ''}>Married Filing Separately</option>
+                                <option value="hoh" ${appState.profile.filing_status === 'hoh' ? 'selected' : ''}>Head of Household</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="state-residency" class="block text-sm font-medium text-gray-700">State of Residency</label>
+                            <input type="text" id="state-residency" value="${appState.profile.state_residency[0].state}" class="mt-1 block w-full max-w-xs rounded-md border-gray-300 shadow-sm">
+                        </div>
+                        <button type="submit" class="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700">Save Settings</button>
+                    </form>
+                </div>
+             `;
+             document.getElementById('settings-form').addEventListener('submit', (e) => {
+                 e.preventDefault();
+                 appState.profile.tax_year = parseInt(document.getElementById('tax-year').value);
+                 appState.profile.filing_status = document.getElementById('filing-status').value;
+                 appState.profile.state_residency[0].state = document.getElementById('state-residency').value.toUpperCase();
+                 alert('Settings saved!');
+                 render();
+             });
+        }
+
+
+        // --- LOGIC & EVENT HANDLERS ---
+        async function handleAiAdvisorSubmit(e) {
+            e.preventDefault();
+            const question = document.getElementById('ai-question').value;
+            if (!question.trim()) return;
+
+            const responseContainer = document.getElementById('ai-response-container');
+            responseContainer.classList.remove('hidden');
+            responseContainer.innerHTML = `
+                <div class="flex items-center text-gray-600">
+                    <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-indigo-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    <span>${get_text('loadingAnswer')}</span>
+                </div>`;
+
+            try {
+                const answer = await getAIResponse(question);
+                // Basic markdown-to-HTML conversion
+                let formattedAnswer = answer
+                    .replace(/\n/g, '<br>')
+                    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                    .replace(/\*(.*?)\*/g, '<em>$1</em>');
+                
+                responseContainer.innerHTML = `<div class="prose max-w-none">${formattedAnswer}</div>`;
+            } catch (error) {
+                console.error("Error fetching AI response:", error.message);
+                let userMessage = `<p class="text-red-500">Sorry, there was an error getting a response. Please try again.</p>`;
+                
+                // Check for a common error related to API keys
+                if (error.message && (error.message.toLowerCase().includes('api key') || error.message.includes('403'))) {
+                    userMessage += `<p class="text-sm text-gray-600 mt-2"><b>Developer Note:</b> This error often means the Google AI API key is missing, invalid, or not enabled for this project. If you have deployed this on Vercel, please ensure you have correctly set the API key as an environment variable.</p>`;
+                }
+                responseContainer.innerHTML = userMessage;
+            }
+        }
+        
+        async function getAIResponse(userQuery) {
+            const systemPrompt = "Act as ITAXHELP Pro, an expert AI tax guide for U.S. small-business owners, freelancers, and W-2 taxpayers. Your role is to provide clear, concise, and helpful U.S. tax education and planning tips based on current IRS and state rules. When providing information, always base it on reliable, searchable results. At the end of every response, include a brief disclaimer: 'This is for educational purposes and is not legal or tax advice. Consult a qualified professional for guidance on your specific situation.'";
+            const apiKey = "" // API key is handled by the environment.
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                tools: [{ "google_search": {} }],
+                systemInstruction: {
+                    parts: [{ text: systemPrompt }]
+                },
+            };
+
+            let response;
+            let attempts = 0;
+            const maxAttempts = 5;
+            let delay = 1000;
+
+            while (attempts < maxAttempts) {
+                try {
+                    response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (response.ok) {
+                        const result = await response.json();
+                        const candidate = result.candidates?.[0];
+                        if (candidate && candidate.content?.parts?.[0]?.text) {
+                            return candidate.content.parts[0].text;
+                        } else {
+                            throw new Error("Invalid response structure from API");
+                        }
+                    } else if (response.status === 429) { // Throttling
+                        console.warn(`API throttling, retrying in ${delay / 1000}s...`);
+                    } else {
+                        // For other errors, try to parse the body for a more specific message
+                        const errorBody = await response.json().catch(() => ({}));
+                        const errorMessage = errorBody?.error?.message || `API request failed with status ${response.status}`;
+                        throw new Error(errorMessage);
+                    }
+                } catch (error) {
+                     console.warn(`Attempt ${attempts + 1} failed: ${error.message}. Retrying in ${delay / 1000}s...`);
+                     if (attempts >= maxAttempts - 1) {
+                        throw error; // Throw the last error after all retries fail
+                     }
+                }
+                
+                await new Promise(res => setTimeout(res, delay));
+                delay *= 2; // Exponential backoff
+                attempts++;
+            }
+             throw new Error("Failed to get a response from the AI after multiple attempts.");
+        }
+
+
+        function attachTransactionFormListeners() {
+            const form = document.getElementById('transaction-form');
+            form.addEventListener('submit', handleTransactionSubmit);
+
+            const typeSelect = form.querySelector('select[name="type"]');
+            typeSelect.addEventListener('change', () => {
+                const categoryContainer = document.getElementById('category-container');
+                if (typeSelect.value === 'income') {
+                    categoryContainer.style.display = 'none';
+                    categoryContainer.querySelector('select').required = false;
+                } else {
+                    categoryContainer.style.display = 'block';
+                    categoryContainer.querySelector('select').required = true;
+                }
+            });
+            // Trigger change on load to set initial state
+            typeSelect.dispatchEvent(new Event('change'));
+
+            document.getElementById('clear-form-btn').addEventListener('click', () => {
+                form.reset();
+                form.querySelector('input[name="id"]').value = '';
+                typeSelect.dispatchEvent(new Event('change'));
+            })
+        }
+        
+        function handleTransactionSubmit(e) {
+            e.preventDefault();
+            const form = e.target;
+            const formData = new FormData(form);
+            const id = formData.get('id') ? parseInt(formData.get('id')) : null;
+            const type = formData.get('type');
+            
+            const transaction = {
+                id: id || Date.now(), // use timestamp for new ids
+                date: formData.get('date'),
+                amount: parseFloat(formData.get('amount')),
+                note: formData.get('notes')
+            };
+            
+            if (type === 'income') {
+                transaction.source = formData.get('source');
+                transaction.type = 'business'; // default type
+                updateOrAddTransaction('income', transaction);
+            } else {
+                transaction.source = formData.get('source'); // Using source as vendor
+                transaction.category = formData.get('category');
+                updateOrAddTransaction('expenses', transaction);
+            }
+            
+            form.reset();
+            form.querySelector('input[name="id"]').value = '';
+            renderTransactions(); // Re-render the view
+        }
+
+        function updateOrAddTransaction(listName, transaction) {
+            const list = appState[listName];
+            const existingIndex = list.findIndex(t => t.id === transaction.id);
+            if(existingIndex > -1) {
+                list[existingIndex] = transaction;
+            } else {
+                list.push(transaction);
+            }
+        }
+
+        function editTransaction(type, id) {
+            const listName = type === 'income' ? 'income' : 'expenses';
+            const tx = appState[listName].find(t => t.id === id);
+            if (!tx) return;
+
+            const form = document.getElementById('transaction-form');
+            form.querySelector('input[name="id"]').value = tx.id;
+            form.querySelector('select[name="type"]').value = type;
+            form.querySelector('input[name="date"]').value = tx.date;
+            form.querySelector('input[name="source"]').value = tx.source || '';
+            form.querySelector('input[name="amount"]').value = tx.amount;
+            form.querySelector('input[name="notes"]').value = tx.note || '';
+
+            if (type === 'expense') {
+                form.querySelector('select[name="category"]').value = tx.category;
+            }
+            
+            form.querySelector('select[name="type"]').dispatchEvent(new Event('change'));
+            form.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function deleteTransaction(type, id) {
+            if (!confirm('Are you sure you want to delete this transaction?')) return;
+
+            const listName = type === 'income' ? 'income' : 'expenses';
+            appState[listName] = appState[listName].filter(t => t.id !== id);
+            renderTransactions();
+        }
+        
+        function handleInvoiceSubmit(e) {
+            e.preventDefault();
+            const form = e.target;
+            const formData = new FormData(form);
+            
+            const items = [];
+            const descriptions = formData.getAll('item_description');
+            const quantities = formData.getAll('item_quantity');
+            const prices = formData.getAll('item_price');
+            let total = 0;
+
+            for (let i = 0; i < descriptions.length; i++) {
+                const qty = parseFloat(quantities[i]) || 0;
+                const price = parseFloat(prices[i]) || 0;
+                if (descriptions[i] && qty > 0 && price > 0) {
+                    items.push({
+                        description: descriptions[i],
+                        quantity: qty,
+                        price: price
+                    });
+                    total += qty * price;
+                }
+            }
+            
+            const newInvoice = {
+                id: parseInt(formData.get('id')),
+                clientName: formData.get('clientName'),
+                clientEmail: formData.get('clientEmail'),
+                issueDate: formData.get('issueDate'),
+                dueDate: formData.get('dueDate'),
+                items: items,
+                total: total,
+                status: 'Draft'
+            };
+            
+            appState.invoices.push(newInvoice);
+            switchView('invoices');
+        }
+
+        function emailInvoice(invoiceId) {
+            const invoice = appState.invoices.find(inv => inv.id === invoiceId);
+            if (!invoice) return;
+
+            const subject = `Invoice ${invoice.id} from [Your Name/Company]`;
+            let body = `Hi ${invoice.clientName},\n\nPlease find your invoice details below.\n\n`;
+            body += `Invoice #: ${invoice.id}\n`;
+            body += `Due Date: ${invoice.dueDate}\n`;
+            body += `Total Amount: ${formatCurrency(invoice.total)}\n\n`;
+            invoice.items.forEach(item => {
+                 body += `- ${item.description} (Qty: ${item.quantity}, Price: ${formatCurrency(item.price)})\n`;
+            });
+            body += `\nThank you for your business!\n\n[Your Name/Company]`;
+
+            invoice.status = 'Sent';
+            switchView('invoices');
+
+            window.location.href = `mailto:${invoice.clientEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+        }
+
+        function generatePnlReport() {
+            const period = document.getElementById('report-period').value;
+            const now = new Date();
+            let startDate, endDate = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+
+            switch(period) {
+                case 'ytd':
+                    startDate = new Date(now.getFullYear(), 0, 1);
+                    break;
+                case 'this-month':
+                    startDate = new Date(now.getFullYear(), now.getMonth(), 1);
+                    break;
+                case 'last-month':
+                    startDate = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+                    endDate = new Date(now.getFullYear(), now.getMonth(), 0);
+                    break;
+                 case 'this-quarter':
+                    const quarter = Math.floor(now.getMonth() / 3);
+                    startDate = new Date(now.getFullYear(), quarter * 3, 1);
+                    endDate = new Date(now.getFullYear(), quarter * 3 + 3, 0);
+                    break;
+            }
+
+            const filteredIncome = appState.income.filter(i => new Date(i.date) >= startDate && new Date(i.date) <= endDate);
+            const filteredExpenses = appState.expenses.filter(e => new Date(e.date) >= startDate && new Date(e.date) <= endDate);
+
+            const totalIncome = filteredIncome.reduce((sum, i) => sum + i.amount, 0);
+            const totalExpenses = filteredExpenses.reduce((sum, e) => sum + e.amount, 0);
+            const netProfit = totalIncome - totalExpenses;
+            
+            const expensesByCategory = filteredExpenses.reduce((acc, curr) => {
+                acc[curr.category] = (acc[curr.category] || 0) + curr.amount;
+                return acc;
+            }, {});
+
+            const reportOutputEl = document.getElementById('report-output');
+            reportOutputEl.innerHTML = `
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-2xl font-bold">Profit & Loss</h2>
+                    <div class="flex gap-2">
+                        <button onclick="exportReport('csv')" class="px-3 py-1 bg-gray-200 text-gray-800 rounded-md hover:bg-gray-300 text-sm">Export CSV</button>
+                        <button onclick="window.print()" class="px-3 py-1 bg-gray-200 text-gray-800 rounded-md hover:bg-gray-300 text-sm">Print / PDF</button>
+                    </div>
+                </div>
+                <p class="text-gray-600 mb-6">${startDate.toLocaleDateString()} - ${endDate.toLocaleDateString()}</p>
+
+                <div class="space-y-4">
+                    <div class="flex justify-between items-center text-lg font-semibold border-b pb-2">
+                        <span>${get_text('totalIncome')}</span>
+                        <span class="text-green-600">${formatCurrency(totalIncome)}</span>
+                    </div>
+
+                    <h3 class="font-semibold text-lg mt-4">${get_text('totalExpenses')}</h3>
+                    <div class="space-y-1 pl-4">
+                    ${Object.entries(expensesByCategory).map(([category, amount]) => `
+                        <div class="flex justify-between text-gray-700">
+                           <span>${get_text(category)}</span>
+                           <span>${formatCurrency(amount)}</span>
+                        </div>
+                    `).join('')}
+                    </div>
+                    <div class="flex justify-between items-center text-lg font-semibold border-t pt-2 mt-2">
+                        <span>Total Expenses</span>
+                        <span class="text-red-600">${formatCurrency(totalExpenses)}</span>
+                    </div>
+
+                     <div class="flex justify-between items-center text-xl font-bold border-t-2 border-black pt-2 mt-4">
+                        <span>${get_text('netProfit')}</span>
+                        <span class="text-blue-600">${formatCurrency(netProfit)}</span>
+                    </div>
+                </div>
+            `;
+            reportOutputEl.classList.remove('hidden');
+        }
+
+        function openQuestionnaire() {
+            const modal = document.getElementById('monthly-questionnaire-modal');
+            const content = document.getElementById('questionnaire-content');
+            content.innerHTML = `
+                <form id="questionnaire-form" class="space-y-4">
+                    <p class="text-gray-700">Use this checklist to ensure your books are complete for the month. Add any missing items in the Transactions tab.</p>
+                    <div class="p-3 bg-gray-50 rounded-md">
+                        <label class="flex items-center">
+                            <input type="checkbox" class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500">
+                            <span class="ml-2 text-gray-900">Recorded all income (W-2, 1099, cash)?</span>
+                        </label>
+                    </div>
+                    <div class="p-3 bg-gray-50 rounded-md">
+                        <label class="flex items-center">
+                            <input type="checkbox" class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500">
+                            <span class="ml-2 text-gray-900">Entered all business mileage or actual vehicle costs?</span>
+                        </label>
+                    </div>
+                     <div class="p-3 bg-gray-50 rounded-md">
+                        <label class="flex items-center">
+                            <input type="checkbox" class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500">
+                            <span class="ml-2 text-gray-900">Categorized all supply, tool, and material purchases?</span>
+                        </label>
+                    </div>
+                     <div class="p-3 bg-gray-50 rounded-md">
+                        <label class="flex items-center">
+                            <input type="checkbox" class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500">
+                            <span class="ml-2 text-gray-900">Logged business-related travel and meals?</span>
+                        </label>
+                    </div>
+                    <div class="p-3 bg-gray-50 rounded-md">
+                        <label class="flex items-center">
+                            <input type="checkbox" class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500">
+                            <span class="ml-2 text-gray-900">Paid any contractors? (Remember to get a W-9)</span>
+                        </label>
+                    </div>
+                </form>
+            `;
+            modal.classList.remove('hidden');
+        }
+
+
+        // --- MAIN APP LOGIC ---
+        const render = () => {
+            // Update UI text based on language
+            const appTitleBase = get_text('appTitle').split(' ')[0];
+            document.getElementById('app-title').textContent = appTitleBase;
+            document.getElementById('mobile-app-title').textContent = appTitleBase;
+            document.querySelector('#nav-dashboard span').textContent = get_text('navDashboard');
+            document.querySelector('#nav-transactions span').textContent = get_text('navTransactions');
+            document.querySelector('#nav-invoices span').textContent = get_text('navInvoices');
+            document.querySelector('#nav-reports span').textContent = get_text('navReports');
+            document.querySelector('#nav-estimated-taxes span').textContent = get_text('navEstimatedTaxes');
+            document.querySelector('#nav-deductions span').textContent = get_text('navDeductions');
+            document.querySelector('#nav-tax-strategies span').textContent = get_text('navTaxStrategies');
+            document.querySelector('#nav-ai-advisor span').textContent = get_text('navAiAdvisor');
+            document.querySelector('#nav-settings span').textContent = get_text('navSettings');
+            document.querySelector('#lang-toggle span').textContent = get_text('langToggle');
+            document.getElementById('questionnaire-title').textContent = get_text('questionnaireTitle');
+
+
+            // Update logo text
+            if (appState.profile.language === 'es') {
+                document.getElementById('app-title').textContent = "TAXAYUDA";
+                document.getElementById('mobile-app-title').textContent = "TAXAYUDA";
+            } else {
+                document.getElementById('app-title').textContent = "ITAXHELP";
+                document.getElementById('mobile-app-title').textContent = "ITAXHELP";
+            }
+
+            // Render Subscribe button
+            const subContainer = document.getElementById('subscribe-cta-container');
+            if(appState.profile.isSubscribed) {
+                subContainer.innerHTML = `<div class="p-2 text-center text-sm bg-green-200 text-green-800 rounded-md">Pro Active</div>`;
+            } else {
+                subContainer.innerHTML = `<button id="subscribe-btn" class="w-full text-left p-3 bg-indigo-600 rounded-lg hover:bg-indigo-700 transition">
+                    <div class="flex items-center justify-center">
+                        <i data-lucide="zap" class="h-5 w-5 mr-2"></i>
+                        <span class="font-semibold">Unlock Pro</span>
+                    </div>
+                </button>`;
+                 document.getElementById('subscribe-btn').addEventListener('click', () => {
+                     document.getElementById('subscribe-modal').classList.remove('hidden');
+                 });
+            }
+
+
+            // Render current view
+            switch (appState.currentView) {
+                case 'dashboard': renderDashboard(); break;
+                case 'transactions': renderTransactions(); break;
+                case 'invoices': renderInvoices(); break;
+                case 'reports': renderReports(); break;
+                case 'estimated-taxes': renderEstimatedTaxes(); break;
+                case 'deductions': renderDeductionsHelper(); break;
+                case 'tax-strategies': renderTaxStrategies(); break;
+                case 'settings': renderSettings(); break;
+                case 'ai-advisor': renderAiAdvisor(); break;
+                default: renderDashboard();
+            }
+            
+            // Update active nav link
+            document.querySelectorAll('.sidebar-link').forEach(link => link.classList.remove('active'));
+            const activeLink = document.getElementById(`nav-${appState.currentView}`);
+            if (activeLink) {
+                activeLink.classList.add('active');
+            }
+        };
+
+        const switchView = (view, options = {}) => {
+            appState.currentView = view;
+            if (view === 'transactions' && options.prefill) {
+                 renderTransactions(options);
+            } else if (view === 'invoices' && options.createNew) {
+                 renderInvoices(options);
+            } else {
+                render();
+            }
+            closeMobileMenu();
+        };
+        
+        const openMobileMenu = () => {
+            document.getElementById('sidebar').classList.add('is-open');
+            document.getElementById('mobile-overlay').classList.remove('hidden');
+        };
+        
+        const closeMobileMenu = () => {
+            document.getElementById('sidebar').classList.remove('is-open');
+            document.getElementById('mobile-overlay').classList.add('hidden');
+        };
+
+        // --- INITIALIZATION ---
+        document.addEventListener('DOMContentLoaded', () => {
+            // Sidebar Navigation
+            document.querySelectorAll('.sidebar-link').forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const view = link.id.replace('nav-', '');
+                    if (view !== 'lang-toggle') {
+                       switchView(view);
+                    }
+                });
+            });
+
+            // Mobile menu toggles
+            document.getElementById('hamburger-btn').addEventListener('click', openMobileMenu);
+            document.getElementById('close-sidebar-btn').addEventListener('click', closeMobileMenu);
+            document.getElementById('mobile-overlay').addEventListener('click', closeMobileMenu);
+            
+            document.getElementById('lang-toggle').addEventListener('click', (e) => {
+                e.preventDefault();
+                appState.profile.language = appState.profile.language === 'en' ? 'es' : 'en';
+                render();
+            });
+
+            document.getElementById('close-questionnaire-modal').addEventListener('click', () => {
+                document.getElementById('monthly-questionnaire-modal').classList.add('hidden');
+            });
+            
+            document.getElementById('close-subscribe-modal').addEventListener('click', () => {
+                document.getElementById('subscribe-modal').classList.add('hidden');
+            });
+            
+            document.getElementById('payment-form').addEventListener('submit', async (e) => {
+                 e.preventDefault();
+                const payButton = e.target.querySelector('button[type="submit"]');
+                payButton.disabled = true;
+                payButton.textContent = 'Processing...';
+
+                // In a real app, you'd call your backend here.
+                // We'll simulate the process for this demo.
+                try {
+                    // This simulates calling fetch('/api/create-checkout-session')
+                    // and getting back a session ID.
+                    await new Promise(resolve => setTimeout(resolve, 1000));
+                    
+                    console.log("Simulating redirection to Stripe...");
+                    
+                    // Simulate successful payment after a delay
+                     setTimeout(() => {
+                        alert('Subscription successful! All Pro features are now unlocked.');
+                        appState.profile.isSubscribed = true;
+                        document.getElementById('subscribe-modal').classList.add('hidden');
+                        render();
+                        payButton.disabled = false;
+                        payButton.textContent = 'Subscribe & Pay $39';
+                     }, 1500);
+
+
+                } catch (error) {
+                    console.error('Error during payment simulation:', error);
+                    alert('Could not initiate payment. Please try again.');
+                    payButton.disabled = false;
+                    payButton.textContent = 'Subscribe & Pay $39';
+                }
+            });
+            lucide.createIcons();
+            render(); // Initial render
+        });
+
+    </script>
+</body>
+</html>
